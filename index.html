@@ -1,0 +1,1290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Typing Speed Test</title>
+    <style>
+        /* Global Styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #4b6cb7, #182848);
+            color: #fff;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start; /* Changed from center to allow scrolling */
+            padding: 20px;
+            background-size: 400% 400%;
+            animation: gradientAnimation 15s ease infinite;
+        }
+        
+        @keyframes gradientAnimation {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 800px;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 20px; /* Reduced padding */
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3), 
+                        0 0 20px rgba(255, 255, 255, 0.1) inset;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            position: relative;
+            overflow: hidden;
+            transition: all 0.5s ease;
+            margin: 2vh auto; /* Add some margin to top and bottom */
+        }
+        
+        .container:hover {
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.4), 
+                        0 0 25px rgba(255, 255, 255, 0.15) inset;
+            transform: translateY(-5px);
+        }
+        
+        .container::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.1) 0%, transparent 60%);
+            opacity: 0.5;
+            pointer-events: none;
+        }
+        
+        h1 {
+            text-align: center;
+            margin-bottom: 10px; /* Reduced margin */
+            color: #fff;
+            font-size: 2.3rem; /* Slightly smaller */
+            text-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+            position: relative;
+        }
+        
+        h1::after {
+            content: '';
+            display: block;
+            width: 100px;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, #3498db, transparent);
+            margin: 8px auto; /* Smaller margin */
+        }
+        
+        .info-text {
+            text-align: center;
+            margin-bottom: 15px; /* Reduced margin */
+            color: #eee;
+            font-size: 1rem; /* Slightly smaller */
+            letter-spacing: 0.5px;
+        }
+        
+        /* Timer and Stats Section */
+        .stats {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 15px; /* Reduced margin */
+            background: rgba(0, 0, 0, 0.2);
+            padding: 12px; /* Reduced padding */
+            border-radius: 10px;
+            flex-wrap: wrap;
+            gap: 12px; /* Smaller gap */
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .stats::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.1) 0%, transparent 100%);
+            pointer-events: none;
+        }
+        
+        .stat-box {
+            text-align: center;
+            padding: 8px; /* Reduced padding */
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.05);
+            min-width: 100px; /* Smaller min-width */
+            transition: all 0.3s ease;
+            flex-grow: 1;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        .stat-box:hover {
+            transform: translateY(-3px); /* Reduced movement */
+            background: rgba(255, 255, 255, 0.15);
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+        }
+        
+        .stat-title {
+            font-size: 0.8rem; /* Smaller font */
+            color: #bbb;
+            margin-bottom: 3px; /* Reduced margin */
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+        
+        .stat-value {
+            font-size: 1.6rem; /* Smaller font */
+            font-weight: bold;
+            color: #fff;
+            text-shadow: 0 2px 3px rgba(0, 0, 0, 0.3);
+        }
+        
+        /* Timer Circle */
+        .timer-circle {
+            position: relative;
+            width: 70px; /* Smaller timer */
+            height: 70px; /* Smaller timer */
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .timer-progress {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: conic-gradient(from 0deg, #3498db 0%, transparent 0%);
+            transform: rotate(-90deg);
+            transition: background 0.3s linear;
+            box-shadow: 0 0 15px rgba(52, 152, 219, 0.5);
+        }
+        
+        .timer-inner {
+            position: absolute;
+            width: 80%;
+            height: 80%;
+            border-radius: 50%;
+            background: rgba(0, 0, 0, 0.4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.3);
+        }
+        
+        .timer-value {
+            font-size: 1.6rem; /* Smaller font */
+            font-weight: bold;
+            color: #fff;
+            text-shadow: 0 2px 3px rgba(0, 0, 0, 0.3);
+        }
+        
+        /* Time Selection */
+        .time-selection {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 15px; /* Reduced margin */
+            gap: 10px; /* Smaller gap */
+            flex-wrap: wrap;
+        }
+        
+        .time-option {
+            padding: 8px 15px; /* Reduced padding */
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.1);
+            font-size: 0.9rem; /* Smaller font */
+        }
+        
+        .time-option:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-2px); /* Reduced movement */
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .time-option.active {
+            border-color: #3498db;
+            background: rgba(52, 152, 219, 0.3);
+            box-shadow: 0 0 15px rgba(52, 152, 219, 0.5);
+        }
+        
+        /* Text Display Section */
+        .text-display-container {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 15px; /* Reduced padding */
+            border-radius: 12px;
+            margin-bottom: 15px; /* Reduced margin */
+            height: 130px; /* Reduced height */
+            overflow: hidden;
+            position: relative;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2), inset 0 0 10px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        
+        .text-display-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.05) 0%, transparent 100%);
+            pointer-events: none;
+        }
+        
+        .text-display {
+            font-size: 1.1rem; /* Smaller font */
+            line-height: 1.7; /* Reduced line height */
+            transition: transform 0.3s ease;
+            position: relative;
+        }
+        
+        .text-display span {
+            display: inline-block;
+            margin-right: 5px;
+            transition: all 0.2s ease;
+            padding: 0 3px;
+            border-radius: 3px;
+        }
+        
+        .current {
+            background-color: rgba(255, 255, 255, 0.25);
+            border-radius: 3px;
+            position: relative;
+            box-shadow: 0 0 10px rgba(52, 152, 219, 0.6);
+        }
+        
+        .current::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: #3498db;
+            animation: pulse 1s infinite;
+        }
+        
+        .correct {
+            color: #90EE90;
+            text-shadow: 0 0 8px rgba(144, 238, 144, 0.6);
+        }
+        
+        .incorrect {
+            color: #FF6B6B;
+            text-decoration: underline;
+            text-shadow: 0 0 8px rgba(255, 107, 107, 0.6);
+        }
+        
+        /* Input Section */
+        .input-section {
+            position: relative;
+            margin-bottom: 15px; /* Reduced margin */
+        }
+        
+        .typing-input {
+            width: 100%;
+            padding: 15px; /* Reduced padding */
+            font-size: 1rem; /* Smaller font */
+            border: none;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.9);
+            box-shadow: 0 3px 15px rgba(0, 0, 0, 0.2);
+            outline: none;
+            transition: all 0.3s ease;
+            letter-spacing: 0.5px;
+        }
+        
+        .typing-input:focus {
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.5), 0 5px 15px rgba(0, 0, 0, 0.2);
+            background: rgba(255, 255, 255, 1);
+        }
+        
+        /* Typing History */
+        .typing-history {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 12px; /* Reduced padding */
+            border-radius: 12px;
+            margin-bottom: 15px; /* Reduced margin */
+            height: 80px; /* Reduced height */
+            overflow-y: auto;
+            font-size: 0.95rem; /* Smaller font */
+            line-height: 1.4; /* Reduced line height */
+            color: #ddd;
+            box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        
+        .typed-word {
+            margin-right: 5px;
+        }
+        
+        .typed-word.correct {
+            color: #90EE90;
+            text-shadow: 0 0 5px rgba(144, 238, 144, 0.4);
+        }
+        
+        .typed-word.incorrect {
+            color: #FF6B6B;
+            text-shadow: 0 0 5px rgba(255, 107, 107, 0.4);
+        }
+        
+        /* Buttons */
+        .buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+        }
+        
+        button {
+            padding: 12px 24px; /* Reduced padding */
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            color: #fff;
+            border: none;
+            border-radius: 10px;
+            font-size: 0.95rem; /* Smaller font */
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 600;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: all 0.5s ease;
+            pointer-events: none;
+        }
+        
+        button:hover::before {
+            left: 100%;
+        }
+        
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+            background: linear-gradient(135deg, #2980b9, #1c5f8c);
+        }
+        
+        button:active {
+            transform: translateY(0);
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
+        }
+        
+        button:disabled {
+            background: linear-gradient(135deg, #95a5a6, #7f8c8d);
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        /* Results Section - Modified to cause scrolling */
+        .results {
+            display: none;
+            background: rgba(0, 0, 0, 0.3);
+            padding: 25px; /* Reduced padding */
+            border-radius: 15px;
+            margin-top: 25px; /* Reduced margin */
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            position: relative;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            /* Not fixed position - will push content down */
+        }
+        
+        .results::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at top right, rgba(52, 152, 219, 0.2), transparent 70%);
+            pointer-events: none;
+        }
+        
+        .results h2 {
+            margin-bottom: 25px; /* Reduced margin */
+            color: #90EE90;
+            font-size: 2rem; /* Smaller font */
+            text-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+            position: relative;
+        }
+        
+        .results h2::after {
+            content: '';
+            display: block;
+            width: 80px;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, #90EE90, transparent);
+            margin: 10px auto;
+        }
+        
+        .result-stats {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 20px; /* Reduced gap */
+            margin-bottom: 25px; /* Reduced margin */
+        }
+        
+        .result-item {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 15px; /* Reduced padding */
+            border-radius: 12px;
+            min-width: 140px; /* Smaller min-width */
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            transition: all 0.3s ease;
+        }
+        
+        .result-item:hover {
+            transform: translateY(-5px);
+            background: rgba(255, 255, 255, 0.15);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+        }
+        
+        .result-title {
+            font-size: 0.85rem; /* Smaller font */
+            color: #ccc;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .result-value {
+            font-size: 1.8rem; /* Smaller font */
+            font-weight: bold;
+            color: #FFD700;
+            text-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
+        }
+        
+        /* Progress bar */
+        .progress-container {
+            width: 100%;
+            height: 5px; /* Smaller height */
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 3px;
+            margin-bottom: 12px; /* Reduced margin */
+            overflow: hidden;
+        }
+        
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #3498db, #1abc9c);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+        
+        /* Badge notification */
+        .badge-notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: rgba(0, 0, 0, 0.7);
+            color: white;
+            padding: 15px 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+            transform: translateX(150%);
+            transition: transform 0.3s ease;
+            z-index: 1000;
+            border-left: 4px solid #3498db;
+        }
+        
+        .badge-notification.show {
+            transform: translateX(0);
+        }
+        
+        .badge-title {
+            font-weight: bold;
+            margin-bottom: 5px;
+            color: #3498db;
+        }
+        
+        /* Other necessary styles kept intact */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .fadeIn {
+            animation: fadeIn 0.5s ease forwards;
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.1); opacity: 0.8; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        
+        .pulse {
+            animation: pulse 1s infinite;
+        }
+        
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+            100% { transform: translateY(0px); }
+        }
+        
+        .floating {
+            animation: float 6s ease-in-out infinite;
+        }
+
+        /* Glow animation */
+        @keyframes glow {
+            0% { box-shadow: 0 0 5px rgba(52, 152, 219, 0.5); }
+            50% { box-shadow: 0 0 20px rgba(52, 152, 219, 0.8); }
+            100% { box-shadow: 0 0 5px rgba(52, 152, 219, 0.5); }
+        }
+        
+        .glow {
+            animation: glow 2s infinite;
+        }
+        
+        /* Particle background */
+        .particles-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+            overflow: hidden;
+        }
+        
+        .particle {
+            position: absolute;
+            border-radius: 50%;
+            opacity: 0.5;
+            animation: floatParticle 15s infinite linear;
+        }
+        
+        @keyframes floatParticle {
+            0% {
+                transform: translateY(0) rotate(0deg);
+            }
+            100% {
+                transform: translateY(-100vh) rotate(360deg);
+            }
+        }
+        
+        /* Word flash effect */
+        @keyframes wordFlash {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.2); color: #3498db; }
+            100% { transform: scale(1); }
+        }
+        
+        .word-flash {
+            animation: wordFlash 0.5s ease-in-out;
+        }
+        
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .stats {
+                flex-direction: column;
+            }
+            
+            .buttons {
+                flex-direction: column;
+            }
+            
+            button {
+                width: 100%;
+            }
+            
+            .time-selection {
+                flex-wrap: wrap;
+            }
+            
+            .time-option {
+                flex: 1 0 calc(33.333% - 10px);
+                text-align: center;
+            }
+        }
+        
+        /* Scrollbar styling */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 10px;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: rgba(52, 152, 219, 0.6);
+            border-radius: 10px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(52, 152, 219, 0.8);
+        }
+
+        /* Add a slight animation to results showing that will trigger scrolling */
+        .results.show {
+            display: block;
+            animation: slideInUp 0.5s ease forwards;
+        }
+        
+        @keyframes slideInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="particles-container" id="particles-container"></div>
+    
+    <div class="container fadeIn">
+        <h1>⌨️  Typing Test </h1>
+        <p class="info-text">Measure your typing speed and accuracy with precision. Choose a time option and start typing!</p>
+        
+        <div class="time-selection">
+            <div class="time-option" data-time="10">10s</div>
+            <div class="time-option" data-time="30">30s</div>
+            <div class="time-option active" data-time="60">60s</div>
+            <div class="time-option" data-time="120">2min</div>
+            <div class="time-option" data-time="180">3min</div>
+            <div class="time-option" data-time="300">5min</div>
+        </div>
+        
+        <div class="stats">
+            <div class="stat-box floating">
+                <div class="stat-title">TIME REMAINING</div>
+                <div class="timer-circle">
+                    <div class="timer-progress" id="timer-progress"></div>
+                    <div class="timer-inner">
+                        <div class="timer-value" id="time">60</div>
+                    </div>
+                </div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-title">WPM</div>
+                <div class="stat-value" id="wpm">0</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-title">ACCURACY</div>
+                <div class="stat-value" id="accuracy">0%</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-title">TYPED WORDS</div>
+                <div class="stat-value" id="typed-count">0</div>
+            </div>
+        </div>
+        
+        <div class="progress-container">
+            <div class="progress-bar" id="progress-bar"></div>
+        </div>
+        
+        <div class="text-display-container">
+            <div class="text-display" id="text-display"></div>
+        </div>
+        
+        <div class="typing-history" id="typing-history">
+            <p>Your typed text will appear here as you type...</p>
+        </div>
+        
+        <div class="input-section">
+            <input type="text" class="typing-input" id="typing-input" placeholder="Start typing here..." autocomplete="off">
+        </div>
+        
+        <div class="buttons">
+            <button id="reset-btn" class="glow">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 2v6h6"></path>
+                    <path d="M21 12A9 9 0 0 0 6 5.3L3 8"></path>
+                    <path d="M21 22v-6h-6"></path>
+                    <path d="M3 12a9 9 0 0 0 15 6.7l3-2.7"></path>
+                </svg>
+                Reset
+            </button>
+        </div>
+        
+        <div class="results" id="results">
+            <h2>Test Complete!</h2>
+            <div class="result-stats">
+                <div class="result-item">
+                    <div class="result-title">WORDS PER MINUTE</div>
+                    <div class="result-value" id="result-wpm">0</div>
+                </div>
+                <div class="result-item">
+                    <div class="result-title">ACCURACY</div>
+                    <div class="result-value" id="result-accuracy">0%</div>
+                </div>
+                <div class="result-item">
+                    <div class="result-title">CORRECT WORDS</div>
+                    <div class="result-value" id="result-correct">0</div>
+                </div>
+                <div class="result-item">
+                    <div class="result-title">INCORRECT WORDS</div>
+                    <div class="result-value" id="result-incorrect">0</div>
+                </div>
+            </div>
+            <button id="retry-btn">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 2v6h6"></path>
+                    <path d="M21 12A9 9 0 0 0 6 5.3L3 8"></path>
+                    <path d="M21 22v-6h-6"></path>
+                    <path d="M3 12a9 9 0 0 0 15 6.7l3-2.7"></path>
+                </svg>
+                Try Again
+            </button>
+        </div>
+        
+        <div class="badge-notification" id="badge-notification">
+            <div class="badge-title">Achievement Unlocked!</div>
+            <div class="badge-message" id="badge-message"></div>
+        </div>
+    </div>
+    
+    <script>
+        // DOM Elements
+        const textDisplay = document.getElementById('text-display');
+        const textDisplayContainer = document.querySelector('.text-display-container');
+        const typingInput = document.getElementById('typing-input');
+        const timeElement = document.getElementById('time');
+        const wpmElement = document.getElementById('wpm');
+        const accuracyElement = document.getElementById('accuracy');
+        const typedCountElement = document.getElementById('typed-count');
+        const resetBtn = document.getElementById('reset-btn');
+        const resultsElement = document.getElementById('results');
+        const resultWpm = document.getElementById('result-wpm');
+        const resultAccuracy = document.getElementById('result-accuracy');
+        const resultCorrect = document.getElementById('result-correct');
+        const resultIncorrect = document.getElementById('result-incorrect');
+        const typingHistory = document.getElementById('typing-history');
+        const timerProgress = document.getElementById('timer-progress');
+        const retryBtn = document.getElementById('retry-btn');
+        const timeOptions = document.querySelectorAll('.time-option');
+        const progressBar = document.getElementById('progress-bar');
+        const badgeNotification = document.getElementById('badge-notification');
+        const badgeMessage = document.getElementById('badge-message');
+        const particlesContainer = document.getElementById('particles-container');
+
+        // Extended word list for typing test with more variety
+        const wordList = [
+            "the", "be", "to", "of", "and", "a", "in", "that", "have", "I", 
+            "it", "for", "not", "on", "with", "he", "as", "you", "do", "at", 
+            "this", "but", "his", "by", "from", "they", "we", "say", "her", "she", 
+            "or", "an", "will", "my", "one", "all", "would", "there", "their", "what", 
+            "so", "up", "out", "if", "about", "who", "get", "which", "go", "me", 
+            "when", "make", "can", "like", "time", "no", "just", "him", "know", "take", 
+            "people", "into", "year", "your", "good", "some", "could", "them", "see", "other", 
+            "than", "then", "now", "look", "only", "come", "its", "over", "think", "also", 
+            "back", "after", "use", "two", "how", "our", "work", "first", "well", "way", 
+            "even", "new", "want", "because", "any", "these", "give", "day", "most", "us",
+            "information", "email", "world", "map", "technology", "computer", "data", "time","keyboard", "system", "development", "programming", "software", "application", "interface", "experience", "user", "design",
+            "algorithm", "function", "method", "variable", "object", "class", "instance", "property", "value", "type",
+            "string", "array", "number", "boolean", "null", "undefined", "promise", "async", "await", "callback",
+            "event", "listener", "handler", "response", "request", "server", "client", "database", "storage", "memory",
+            "performance", "optimization", "efficiency", "bug", "debug", "error", "exception", "try", "catch", "finally",
+            "loop", "iteration", "recursive", "condition", "statement", "expression", "operator", "syntax", "semantic", "logic",
+            "framework", "library", "component", "module", "package", "dependency", "version", "update", "install", "configure",
+            "deploy", "build", "test", "release", "feature", "issue", "ticket", "sprint", "agile", "scrum",
+            "project", "team", "manager", "leader", "stakeholder", "meeting", "deadline", "milestone", "goal", "objective",
+            "strategy", "plan", "implementation", "solution", "problem", "challenge", "opportunity", "innovation", "creativity", "insight",
+            "analysis", "research", "study", "report", "result", "finding", "conclusion", "recommendation", "decision", "action",
+            "process", "workflow", "task", "activity", "operation", "function", "service", "product", "platform", "ecosystem",
+            "network", "connection", "integration", "api", "endpoint", "protocol", "standard", "specification", "documentation", "guide",
+            "tutorial", "example", "sample", "template", "pattern", "practice", "technique", "approach", "methodology", "framework",
+            "structure", "architecture", "design", "layout", "interface", "navigation", "interaction", "feedback", "response", "input",
+            "output", "display", "screen", "device", "mobile", "desktop", "browser", "responsive", "adaptive", "accessible",
+            "security", "privacy", "encryption", "authentication", "authorization", "permission", "access", "control", "validation", "verification",
+            "quality", "assurance", "testing", "monitoring", "logging", "reporting", "analytics", "metrics", "measurement", "evaluation",
+            "resource", "asset", "content", "media", "image", "video", "audio", "text", "document", "file",
+            "folder", "directory", "path", "location", "address", "url", "link", "reference", "pointer", "identifier",
+            "name", "title", "label", "description", "category", "tag", "keyword", "metadata", "attribute", "property",
+            "value", "type", "string", "array", "number", "boolean", "null", "undefined", "promise", "async", "await", "callback","cloud", "hosting", "virtual", "container", "docker", "kubernetes", "microservice", "serverless", "function", "lambda",
+            "git", "repository", "commit", "branch", "merge", "pull", "push", "clone", "fork", "version",
+            "frontend", "backend", "fullstack", "devops", "sysadmin", "infrastructure", "architecture", "scaling", "load", "balance",
+            "cache", "redis", "memcached", "session", "cookie", "token", "jwt", "oauth", "sso", "identity",
+            "schema", "model", "entity", "relation", "join", "query", "index", "transaction", "acid", "crud",
+            "react", "angular", "vue", "svelte", "jquery", "dom", "element", "component", "prop", "state",
+            "redux", "flux", "store", "action", "reducer", "context", "hook", "effect", "memo", "ref",
+            "python", "javascript", "typescript", "java", "csharp", "golang", "rust", "swift", "kotlin", "scala",
+            "django", "flask", "express", "spring", "rails", "laravel", "symfony", "nestjs", "fastapi", "dotnet",
+            "webpack", "babel", "eslint", "prettier", "jest", "mocha", "chai", "cypress", "selenium", "puppeteer",
+            "docker", "jenkins", "travis", "circleci", "github", "gitlab", "bitbucket", "jira", "confluence", "notion",
+            "agile", "scrum", "kanban", "waterfall", "sprint", "backlog", "story", "epic", "task", "subtask",
+            "machine", "learning", "artificial", "intelligence", "neural", "network", "deep", "learning", "model", "train",
+            "dataset", "feature", "label", "predict", "classify", "cluster", "regression", "accuracy", "precision", "recall",
+            "blockchain", "cryptocurrency", "bitcoin", "ethereum", "smart", "contract", "token", "wallet", "mining", "consensus",
+            "quantum", "computing", "qubit", "superposition", "entanglement", "algorithm", "cryptography", "encryption", "quantum", "supremacy",
+            "internet", "things", "iot", "sensor", "actuator", "embed", "firmware", "hardware", "protocol", "mqtt",
+            "augmented", "reality", "virtual", "mixed", "immersive", "experience", "headset", "gesture", "spatial", "dimensional",
+            "health", "fitness", "wellness", "medical", "clinical", "patient", "doctor", "hospital", "diagnosis", "treatment",
+            "finance", "banking", "investment", "trading", "stock", "bond", "fund", "portfolio", "asset", "liability"
+        ];
+
+        // Variables
+        let timer;
+        let timeLeft;
+        let currentWordIndex = 0;
+        let correctWords = 0;
+        let incorrectWords = 0;
+        let testActive = false;
+        let testTime = 60; // Default test time in seconds
+        let startTime;
+        let wordsTyped = [];
+        let testWords = [];
+        let currentWordElement;
+        let typingStarted = false;
+        let wpmHistory = [];
+        let achievementsUnlocked = [];
+
+        // Create particles
+        function createParticles() {
+            for (let i = 0; i < 50; i++) {
+                const particle = document.createElement('div');
+                particle.classList.add('particle');
+                
+                // Random properties
+                const size = Math.random() * 5 + 2;
+                const xPos = Math.random() * 100;
+                const delay = Math.random() * 15;
+                const duration = Math.random() * 10 + 10;
+                const opacity = Math.random() * 0.5 + 0.1;
+                
+                // Apply styles
+                particle.style.width = `${size}px`;
+                particle.style.height = `${size}px`;
+                particle.style.left = `${xPos}%`;
+                particle.style.bottom = '-20px';
+                particle.style.opacity = opacity;
+                particle.style.backgroundColor = `hsl(${Math.random() * 60 + 190}, 70%, 60%)`;
+                particle.style.animationDuration = `${duration}s`;
+                particle.style.animationDelay = `${delay}s`;
+                
+                particlesContainer.appendChild(particle);
+            }
+        }
+
+        // Initialize test
+        function initTest() {
+            typingInput.disabled = false;
+            typingInput.focus();
+            generateTestWords();
+            renderText();
+            resetStats();
+            typingHistory.innerHTML = '<p>Your typed text will appear here as you type...</p>';
+            resultsElement.style.display = 'none';
+            testActive = false;
+            typingStarted = false;
+            currentWordIndex = 0;
+            wordsTyped = [];
+            wpmHistory = [];
+        }
+
+        // Generate random test words
+        function generateTestWords() {
+            testWords = [];
+            // Generate 200 random words to ensure enough content
+            for (let i = 0; i < 200; i++) {
+                const randomIndex = Math.floor(Math.random() * wordList.length);
+                testWords.push(wordList[randomIndex]);
+            }
+        }
+
+        // Render the text to type
+        function renderText() {
+            textDisplay.innerHTML = '';
+            // Display a window of words around the current word
+            const startIdx = Math.max(0, currentWordIndex - 5);
+            const endIdx = Math.min(testWords.length, currentWordIndex + 15);
+            
+            for (let i = startIdx; i < endIdx; i++) {
+                const wordSpan = document.createElement('span');
+                wordSpan.textContent = testWords[i];
+                
+                if (i === currentWordIndex) {
+                    wordSpan.classList.add('current');
+                    currentWordElement = wordSpan;
+                }
+                
+                textDisplay.appendChild(wordSpan);
+                // Add a space except after the last word
+                if (i < endIdx - 1) {
+                    const spaceSpan = document.createElement('span');
+                    spaceSpan.textContent = ' ';
+                    textDisplay.appendChild(spaceSpan);
+                }
+            }
+            
+            // Ensure current word is visible by scrolling if necessary
+            scrollToCurrentWord();
+        }
+
+        // Scroll to make sure current word is visible
+        function scrollToCurrentWord() {
+            if (currentWordElement) {
+                const containerRect = textDisplayContainer.getBoundingClientRect();
+                const elementRect = currentWordElement.getBoundingClientRect();
+                
+                const isFullyVisible = (
+                    elementRect.top >= containerRect.top &&
+                    elementRect.bottom <= containerRect.bottom
+                );
+                
+                if (!isFullyVisible) {
+                    const scrollAmount = elementRect.top - containerRect.top - containerRect.height / 2;
+                    textDisplayContainer.scrollTop += scrollAmount;
+                }
+            }
+        }
+
+        // Start the timer
+        function startTimer() {
+            if (!testActive) {
+                testActive = true;
+                timeLeft = testTime;
+                startTime = new Date().getTime();
+                
+                timer = setInterval(() => {
+                    timeLeft--;
+                    const progressPercentage = ((testTime - timeLeft) / testTime) * 100;
+                    
+                    // Update timer display
+                    timeElement.textContent = timeLeft;
+                    timerProgress.style.background = `conic-gradient(from 0deg, #3498db ${progressPercentage * 3.6}deg, transparent 0deg)`;
+                    progressBar.style.width = `${progressPercentage}%`;
+                    
+                    // Update WPM every second
+                    updateWPM();
+                    
+                    if (timeLeft <= 0) {
+                        endTest();
+                    }
+                }, 1000);
+            }
+        }
+
+        // Update WPM calculation
+        // Update the updateWPM function
+        function updateWPM() {
+            const elapsedMinutes = (new Date().getTime() - startTime) / 60000;
+            
+            // Calculate characters in correct words
+            let totalChars = 0;
+            for (let i = 0; i < currentWordIndex; i++) {
+                // Count characters in all words attempted
+                if (i < wordsTyped.length) {
+                    // If the word is in wordsTyped, use the actual typed text length
+                    totalChars += wordsTyped[i].textContent.length;
+                } else {
+                    // Fallback to the test word length if needed
+                    totalChars += testWords[i].length;
+                }
+            }
+            
+            // Add spaces between words (one less than the number of words)
+            if (currentWordIndex > 0) {
+                totalChars += currentWordIndex - 1;
+            }
+            
+            // Use standard 5 chars per word calculation
+            const standardWords = totalChars / 5;
+            const currentWPM = Math.round(standardWords / elapsedMinutes);
+            
+            wpmElement.textContent = currentWPM;
+            wpmHistory.push(currentWPM);
+            
+            // Check for achievements based on WPM
+            checkWpmAchievements(currentWPM);
+        }
+
+        // Update accuracy calculation
+        function updateAccuracy() {
+            const totalAttempted = correctWords + incorrectWords;
+            const accuracyPercentage = totalAttempted === 0 ? 0 : Math.round((correctWords / totalAttempted) * 100);
+            
+            accuracyElement.textContent = `${accuracyPercentage}%`;
+            
+            // Check for achievements based on accuracy
+            checkAccuracyAchievements(accuracyPercentage);
+        }
+
+        // End the test
+        function endTest() {
+            clearInterval(timer);
+            testActive = false;
+            typingInput.disabled = true;
+            
+            // Calculate total characters in typed words
+            let totalChars = 0;
+            wordsTyped.forEach(wordSpan => {
+                totalChars += wordSpan.textContent.length;
+            });
+            
+            // Add spaces between words
+            totalChars += wordsTyped.length - 1;
+            
+            // Calculate WPM using the standard 5 characters per word
+            const elapsedMinutes = (new Date().getTime() - startTime) / 60000;
+            const standardWords = totalChars / 5;
+            const finalWPM = Math.round(standardWords / elapsedMinutes);
+            
+            const accuracy = Math.round((correctWords / (correctWords + incorrectWords)) * 100) || 0;
+            
+            // Update results display
+            resultWpm.textContent = finalWPM;
+            resultAccuracy.textContent = `${accuracy}%`;
+            resultCorrect.textContent = correctWords;
+            resultIncorrect.textContent = incorrectWords;
+            
+            // Show results
+            resultsElement.style.display = 'block';
+            
+            // Animate results appearance
+            resultsElement.classList.add('fadeIn');
+        }
+
+        // Reset stats
+        function resetStats() {
+            correctWords = 0;
+            incorrectWords = 0;
+            wpmElement.textContent = '0';
+            accuracyElement.textContent = '0%';
+            typedCountElement.textContent = '0';
+            timeElement.textContent = testTime;
+            timerProgress.style.background = 'conic-gradient(from 0deg, #3498db 0deg, transparent 0deg)';
+            progressBar.style.width = '0%';
+        }
+
+        // Check word typing
+        function checkWord(typedWord) {
+            const currentWord = testWords[currentWordIndex];
+            const isCorrect = typedWord.trim() === currentWord;
+            
+            // Add typed word to history
+            const wordSpan = document.createElement('span');
+            wordSpan.textContent = typedWord;
+            wordSpan.classList.add('typed-word');
+            
+            if (isCorrect) {
+                correctWords++;
+                wordSpan.classList.add('correct');
+            } else {
+                incorrectWords++;
+                wordSpan.classList.add('incorrect');
+            }
+            
+            // Limit typing history to last 20 words
+            if (wordsTyped.length >= 20) {
+                wordsTyped.shift();
+            }
+            
+            wordsTyped.push(wordSpan);
+            updateTypingHistory();
+            
+            // Move to next word
+            currentWordIndex++;
+            typedCountElement.textContent = correctWords + incorrectWords;
+            updateAccuracy();
+            
+            // If we're near the end of our word list, generate more words
+            if (currentWordIndex >= testWords.length - 20) {
+                for (let i = 0; i < 100; i++) {
+                    const randomIndex = Math.floor(Math.random() * wordList.length);
+                    testWords.push(wordList[randomIndex]);
+                }
+            }
+            
+            renderText();
+        }
+
+        // Update the typing history display
+        function updateTypingHistory() {
+            typingHistory.innerHTML = '';
+            
+            if (wordsTyped.length === 0) {
+                const placeholder = document.createElement('p');
+                placeholder.textContent = 'Your typed text will appear here as you type...';
+                typingHistory.appendChild(placeholder);
+                return;
+            }
+            
+            wordsTyped.forEach((wordElement, index) => {
+                typingHistory.appendChild(wordElement);
+                
+                // Add space except after the last word
+                if (index < wordsTyped.length - 1) {
+                    const spaceSpan = document.createElement('span');
+                    spaceSpan.textContent = ' ';
+                    typingHistory.appendChild(spaceSpan);
+                }
+            });
+        }
+
+        // Achievement system
+        function showAchievement(message) {
+            badgeMessage.textContent = message;
+            badgeNotification.classList.add('show');
+            
+            setTimeout(() => {
+                badgeNotification.classList.remove('show');
+            }, 3000);
+        }
+
+        function checkWpmAchievements(wpm) {
+            const wpmAchievements = [
+                { threshold: 30, name: 'Getting Started', message: 'Reached 30 WPM!' },
+                { threshold: 50, name: 'Moving Up', message: 'Reached 50 WPM!' },
+                { threshold: 70, name: 'Fast Fingers', message: 'Reached 70 WPM!' },
+                { threshold: 90, name: 'Speed Demon', message: 'Reached 90 WPM!' },
+                { threshold: 120, name: 'Keyboard Warrior', message: 'Reached 120 WPM!' }
+            ];
+            
+            wpmAchievements.forEach(achievement => {
+                if (wpm >= achievement.threshold && !achievementsUnlocked.includes(achievement.name)) {
+                    achievementsUnlocked.push(achievement.name);
+                    showAchievement(achievement.message);
+                }
+            });
+        }
+
+        function checkAccuracyAchievements(accuracy) {
+            const accuracyAchievements = [
+                { threshold: 95, name: 'Precision Typer', message: 'Achieved 95% Accuracy!' },
+                { threshold: 98, name: 'Perfect Typer', message: 'Achieved 98% Accuracy!' },
+                { threshold: 100, name: 'Flawless', message: 'Perfect 100% Accuracy!' }
+            ];
+            
+            accuracyAchievements.forEach(achievement => {
+                if (accuracy >= achievement.threshold && !achievementsUnlocked.includes(achievement.name)) {
+                    achievementsUnlocked.push(achievement.name);
+                    showAchievement(achievement.message);
+                }
+            });
+        }
+
+        // Event Listeners
+        window.addEventListener('load', () => {
+            createParticles();
+            initTest();
+        });
+
+        // Input event listener
+        typingInput.addEventListener('input', (e) => {
+            if (!typingStarted && e.target.value.trim() !== '') {
+                typingStarted = true;
+                startTimer();
+            }
+            
+            // Check if space is pressed (word completed)
+            if (e.data === ' ' && e.target.value.trim() !== '') {
+                const typedWord = e.target.value.trim();
+                checkWord(typedWord);
+                e.target.value = '';
+            }
+        });
+
+        // Focus input field on page load
+        typingInput.focus();
+
+        // Handle keydown to also capture Enter key for word submission
+        typingInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && typingInput.value.trim() !== '') {
+                e.preventDefault();
+                const typedWord = typingInput.value.trim();
+                checkWord(typedWord);
+                typingInput.value = '';
+            }
+        });
+
+        // Click listeners for time selection
+        timeOptions.forEach(option => {
+            option.addEventListener('click', () => {
+                timeOptions.forEach(opt => opt.classList.remove('active'));
+                option.classList.add('active');
+                testTime = parseInt(option.getAttribute('data-time'));
+                timeElement.textContent = testTime;
+                
+                resetTest();
+            });
+        });
+
+        // Replace the existing resetTest function with this improved version
+        function resetTest() {
+            // Clear any existing timer
+            clearInterval(timer);
+            
+            // Reset state variables
+            testActive = false;
+            typingStarted = false;
+            currentWordIndex = 0;
+            correctWords = 0;
+            incorrectWords = 0;
+            wordsTyped = [];
+            wpmHistory = [];
+            
+            // Reset UI elements
+            wpmElement.textContent = '0';
+            accuracyElement.textContent = '0%';
+            typedCountElement.textContent = '0';
+            timeElement.textContent = testTime;
+            timerProgress.style.background = 'conic-gradient(from 0deg, #3498db 0deg, transparent 0deg)';
+            progressBar.style.width = '0%';
+            
+            // Hide results panel if it's shown
+            resultsElement.style.display = 'none';
+            
+            // Reset typing history
+            typingHistory.innerHTML = '<p>Your typed text will appear here as you type...</p>';
+            
+            // Generate new test words and render them
+            generateTestWords();
+            renderText();
+            
+            // Enable input and focus it
+            typingInput.disabled = false;
+            typingInput.value = '';
+            typingInput.focus();
+        }
+
+        // You can keep the event listeners as they are
+        resetBtn.addEventListener('click', resetTest);
+        retryBtn.addEventListener('click', resetTest);
+    </script>
+</body>
+</html>
