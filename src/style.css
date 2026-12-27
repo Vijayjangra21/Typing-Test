@@ -213,10 +213,8 @@ a {
   touch-action: manipulation;
   cursor: pointer;
   color: inherit;
-  transition:
-    background-color 0.16s,
-    color 0.16s,
-    border-color 0.16s;
+  /* Swap text and fill together when the theme reverses their contrast. */
+  transition: border-color 0.16s;
 }
 button {
   position: relative;
@@ -1134,7 +1132,7 @@ dialog[open],
 }
 @keyframes arrive {
   from {
-    opacity: 0.2;
+    /* Keep text and controls opaque throughout the entrance. */
     translate: 0 5px;
   }
 }

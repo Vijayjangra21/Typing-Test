@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises'
 import { expect, test, type Page } from '@playwright/test'
 import { AxeBuilder } from '@axe-core/playwright'
-import { keys } from '../src/core/storage.ts'
+import { choices, keys } from '../src/core/storage.ts'
 
 const errors = new WeakMap<Page, string[]>()
 test.beforeEach(async ({ page }) => {
@@ -356,6 +356,29 @@ test('keyboard controls, accessible dialogs and WCAG checks', async ({ page }) =
   await audit(page)
   await button(page, 'Achievements').click()
   await audit(page)
+})
+
+test('settings stays opaque on entry and accessible in every accent and theme', async ({ page }) => {
+  // Sample the opening frame synchronously so a fast CI run cannot miss a fade.
+  const openingOpacity = await button(page, 'Settings').evaluate((element) => {
+    if (!(element instanceof HTMLButtonElement)) throw new Error('Settings button missing')
+    element.click()
+    const dialog = document.querySelector('dialog[open]')
+    if (!dialog) throw new Error('Settings dialog missing')
+    return getComputedStyle(dialog).opacity
+  })
+  expect(openingOpacity).toBe('1')
+  for (const theme of ['Light', 'Dark']) {
+    await page.locator('select[name=theme]').selectOption(theme)
+    await expect(page.locator('html')).toHaveAttribute('data-theme', theme.toLowerCase())
+    for (const accent of choices.accent) {
+      await test.step(`${theme} / ${accent}`, async () => {
+        await page.locator('select[name=accent]').selectOption(accent)
+        await expect(page.locator('html')).toHaveAttribute('data-accent', accent)
+        await audit(page)
+      })
+    }
+  }
 })
 
 test('real clipboard paste is ignored in practice and system theme follows browser changes', async ({
