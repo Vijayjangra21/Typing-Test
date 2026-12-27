@@ -1,0 +1,15 @@
+# Dependencies and generated output
+/node_modules/
+/dist/
+/artifacts/
+/coverage/
+/playwright-report/
+/test-results/
+*.tsbuildinfo
+
+# Local configuration and diagnostics
+.env*
+!.env.example
+*.log
+.DS_Store
+Thumbs.db

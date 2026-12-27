@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /Typing-Test/
+Sitemap: https://vijayjangra21.github.io/Typing-Test/sitemap.xml
